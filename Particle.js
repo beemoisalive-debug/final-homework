@@ -4,7 +4,7 @@ class Particle {
     this.velocity = createVector(random(-1, 1), random(-1, 0));
     this.position = position.copy();
     this.lifespan = 255;
-    this.w = random(1, 10);
+    this.w = random(4, 14);
   }
 
   
