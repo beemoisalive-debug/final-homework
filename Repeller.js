@@ -1,76 +1,75 @@
 class Repeller {
-  // 선분(a~b) 모양의 리펠러
-  constructor(x1, y1, x2, y2, strength) {
-    this.a = createVector(x1, y1);
-    this.b = createVector(x2, y2);
-    this.strength = strength || 500;
-
-    // 궤도(맴돌기) 상태
-    this.center = null;
-    this.orbitRadius = 0;
-    this.angle = 0;
-    this.speed = 0;
-    this.length = p5.Vector.dist(this.a, this.b);
+  // 선 하나. 스스로 랜덤하게 움직이고, 클릭하면 원 주변으로 모여듦
+  constructor(x, y, length) {
+    this.position = createVector(x, y);
+    this.velocity = createVector(0, 0);
+    this.acceleration = createVector(0, 0);
+    this.length = length || 160;
+    this.angle = random(TWO_PI);
+    this.maxSpeed = 2;
+    this.orbitRadius = 120;
+    this.orbitDir = random() < 0.5 ? -1 : 1;
   }
 
 
-  // 원 중심 주위를 맴돌기 시작
-  startOrbit(center, radius, angle, speed) {
-    this.center = center.copy();
-    this.orbitRadius = radius;
-    this.angle = angle;
-    this.speed = speed;
-    this.length = p5.Vector.dist(this.a, this.b);
+  // 기본 상태: 랜덤하게 떠돌아다님
+  wander() {
+    this.acceleration.add(p5.Vector.random2D().mult(0.25));
   }
 
 
-  // 궤도 위에서 선의 양 끝점을 갱신 (선은 반지름에 수직 = 접선 방향)
-  update() {
-    if (!this.center) return;
-
-    this.angle += this.speed;
-
-    let radial = p5.Vector.fromAngle(this.angle);
-    let tangent = p5.Vector.fromAngle(this.angle + HALF_PI);
-    let c = p5.Vector.add(this.center, p5.Vector.mult(radial, this.orbitRadius));
-    let half = p5.Vector.mult(tangent, this.length / 2);
-
-    this.a = p5.Vector.sub(c, half);
-    this.b = p5.Vector.add(c, half);
-  }
-
-
-  // 선분 위에서 pos에 가장 가까운 점
-  closestPoint(pos) {
-    let ab = p5.Vector.sub(this.b, this.a);
-    let ap = p5.Vector.sub(pos, this.a);
-    let t = constrain(ap.dot(ab) / ab.dot(ab), 0, 1);
-    return p5.Vector.add(this.a, p5.Vector.mult(ab, t));
-  }
-
-
-  // 선분에서 파티클을 밀어내는 힘
-  repel(pos) {
-    let target = this.closestPoint(pos);
-    let force = p5.Vector.sub(pos, target);
-    let d = force.mag();
-
-    if (d < 0.001) {
-      // 정확히 선 위에 있으면 선의 수직 방향으로 밀어냄
-      force = p5.Vector.sub(this.b, this.a).rotate(HALF_PI);
-      d = 0.001;
+  // 원에서 밀려남 (리펠러 역할)
+  repelFrom(circle, margin) {
+    let away = p5.Vector.sub(this.position, circle.position);
+    let minDist = circle.radius + this.length / 2 + margin;
+    if (away.mag() < minDist) {
+      away.setMag(0.6);
+      this.acceleration.add(away);
     }
-
-    let dd = constrain(d, 20, 100);
-    force.setMag(this.strength / (dd * dd));
-    return force;
   }
 
 
-  // 검은 선 두 개
+  // 원 주변으로 모여들며 랜덤하게 맴돎
+  gather(circle) {
+    let radial = p5.Vector.sub(this.position, circle.position);
+    let dist = radial.mag();
+
+    // 목표 반지름으로 당기기
+    let pull = radial.copy().setMag((this.orbitRadius - dist) * 0.02);
+
+    // 접선 방향으로 돌기
+    let swirl = radial.copy().rotate(HALF_PI * this.orbitDir).setMag(0.8);
+
+    this.acceleration.add(pull);
+    this.acceleration.add(swirl);
+    this.acceleration.add(p5.Vector.random2D().mult(0.3));
+  }
+
+
+  update() {
+    this.velocity.add(this.acceleration);
+    this.velocity.limit(this.maxSpeed);
+    this.position.add(this.velocity);
+    this.acceleration.mult(0);
+
+    // 화면 밖으로 나가면 튕겨 돌아옴
+    if (this.position.x < 0 || this.position.x > width) this.velocity.x *= -1;
+    if (this.position.y < 0 || this.position.y > height) this.velocity.y *= -1;
+    this.position.x = constrain(this.position.x, 0, width);
+    this.position.y = constrain(this.position.y, 0, height);
+
+    // 움직이는 방향으로 선을 세움
+    if (this.velocity.magSq() > 0.01) {
+      this.angle = this.velocity.heading();
+    }
+  }
+
+
   display() {
+    let half = p5.Vector.fromAngle(this.angle, this.length / 2);
     stroke(0);
     strokeWeight(2);
-    line(this.a.x, this.a.y, this.b.x, this.b.y);
+    line(this.position.x - half.x, this.position.y - half.y,
+         this.position.x + half.x, this.position.y + half.y);
   }
 }
