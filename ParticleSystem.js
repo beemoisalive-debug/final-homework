@@ -19,6 +19,14 @@ class ParticleSystem {
     }
   }
 
+
+  // 파티클마다 다른 힘을 계산해서 적용 (Attractor / Repeller 용)
+  addForce(fn) {
+    for (let p of this.particles) {
+      p.applyForce(fn(p));
+    }
+  }
+
   
   run() {
     for (let i = this.particles.length - 1; i >= 0; i--) {
