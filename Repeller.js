@@ -4,6 +4,39 @@ class Repeller {
     this.a = createVector(x1, y1);
     this.b = createVector(x2, y2);
     this.strength = strength || 500;
+
+    // 궤도(맴돌기) 상태
+    this.center = null;
+    this.orbitRadius = 0;
+    this.angle = 0;
+    this.speed = 0;
+    this.length = p5.Vector.dist(this.a, this.b);
+  }
+
+
+  // 원 중심 주위를 맴돌기 시작
+  startOrbit(center, radius, angle, speed) {
+    this.center = center.copy();
+    this.orbitRadius = radius;
+    this.angle = angle;
+    this.speed = speed;
+    this.length = p5.Vector.dist(this.a, this.b);
+  }
+
+
+  // 궤도 위에서 선의 양 끝점을 갱신 (선은 반지름에 수직 = 접선 방향)
+  update() {
+    if (!this.center) return;
+
+    this.angle += this.speed;
+
+    let radial = p5.Vector.fromAngle(this.angle);
+    let tangent = p5.Vector.fromAngle(this.angle + HALF_PI);
+    let c = p5.Vector.add(this.center, p5.Vector.mult(radial, this.orbitRadius));
+    let half = p5.Vector.mult(tangent, this.length / 2);
+
+    this.a = p5.Vector.sub(c, half);
+    this.b = p5.Vector.add(c, half);
   }
 
 

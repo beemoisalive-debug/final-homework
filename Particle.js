@@ -29,10 +29,15 @@ class Particle {
 
   
   display() {
-    stroke(200, this.lifespan);
-    strokeWeight(2);
-    fill(127, this.lifespan);
-    ellipse(this.position.x, this.position.y, this.w, this.w);
+    // 파티클을 짧은 선(스트로크)으로 그림
+    let dir = this.velocity.copy();
+    if (dir.magSq() < 0.0001) dir = createVector(0, 1);
+    dir.setMag(this.w * 2);
+
+    stroke(0, this.lifespan);
+    strokeWeight(1);
+    line(this.position.x, this.position.y,
+         this.position.x - dir.x, this.position.y - dir.y);
   }
 
   
