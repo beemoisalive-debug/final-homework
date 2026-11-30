@@ -10,6 +10,7 @@ class Repeller {
     // 선 주변에서 자리 잡을 위치 (위/아래, 선 위 지점)
     this.side = side !== undefined ? side : (random() < 0.5 ? -1 : 1);
     this.spot = spot !== undefined ? spot : random(-0.7, 0.7);
+    this.spotSpeed = 0;
   }
 
 
@@ -33,6 +34,12 @@ class Repeller {
 
   // 선 주변으로 모여들며 랜덤하게 흔들림
   gather(line) {
+    // 선을 따라 천천히 랜덤하게 미끄러짐 (모인 뒤에도 계속 움직이도록)
+    this.spotSpeed += random(-0.02, 0.02);
+    this.spotSpeed = constrain(this.spotSpeed, -0.02, 0.02);
+    this.spot += this.spotSpeed;
+    if (this.spot < -0.8 || this.spot > 0.8) this.spotSpeed *= -1;
+
     let offset = line.normal().mult((this.radius + 12) * this.side);
     let target = p5.Vector.add(line.pointAt(this.spot), offset);
 
@@ -40,7 +47,7 @@ class Repeller {
     steer.limit(0.7);
 
     this.acceleration.add(steer);
-    this.acceleration.add(p5.Vector.random2D().mult(0.25));
+    this.acceleration.add(p5.Vector.random2D().mult(0.3));
   }
 
 
