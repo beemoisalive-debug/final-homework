@@ -6,14 +6,12 @@ let gathered = false;
 function setup() {
   createCanvas(400, 400);
 
-  attractor = new Attractor(width / 2, height / 2, 60);
+  // 가운데 ㅡ자 선 (어트랙터)
+  attractor = new Attractor(width / 2, height / 2, 110);
 
-  // 총 3개의 물체: 선 2개 + 원 1개
-  repellers.push(new Repeller(100, 200, 160));
-  repellers.push(new Repeller(300, 200, 160));
-
-  repellers[0].orbitRadius = 110;
-  repellers[1].orbitRadius = 150;
+  // 총 3개의 물체: 선 1개 + 원 2개
+  repellers.push(new Repeller(90, 110, 18, -1, -0.35));
+  repellers.push(new Repeller(310, 290, 18, 1, 0.35));
 }
 
 
@@ -25,7 +23,7 @@ function draw() {
       r.gather(attractor);
     } else {
       r.wander();
-      r.repelFrom(attractor, 30);
+      r.repelFromLine(attractor, 40);
     }
     r.update();
   }
@@ -39,5 +37,7 @@ function draw() {
 
 
 function mouseClicked() {
+  // 캔버스 밖 클릭은 무시 (페이지 아무 곳이나 눌러도 반응하던 문제 방지)
+  if (mouseX < 0 || mouseX > width || mouseY < 0 || mouseY > height) return;
   gathered = true;
 }
