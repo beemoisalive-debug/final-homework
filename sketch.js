@@ -6,7 +6,7 @@ let attractor;
 function setup() {
   createCanvas(400, 400);
   gravity = createVector(0, 0.05);
-  attractor = new Attractor(width / 2, height / 2, 120);
+  attractor = new Attractor(width / 2, height / 2, 60);
 }
 
 
