@@ -1,67 +1,45 @@
+// 움직이는 원 (리펠러)
 class Repeller {
-  // 원 하나. 스스로 랜덤하게 움직이고, 클릭하면 선 주변으로 모여듦
-  constructor(x, y, radius, side, spot) {
-    this.position = createVector(x, y);
-    this.velocity = createVector(0, 0);
-    this.acceleration = createVector(0, 0);
-    this.radius = radius || 18;
-    this.maxSpeed = 2;
-
-    // 선 주변에서 자리 잡을 위치 (위/아래, 선 위 지점)
-    this.side = side !== undefined ? side : (random() < 0.5 ? -1 : 1);
-    this.spot = spot !== undefined ? spot : random(-0.7, 0.7);
-    this.spotSpeed = 0;
+  constructor(x, y, r, side) {
+    this.pos = createVector(x, y);   // 위치
+    this.vel = createVector(0, 0);   // 속도
+    this.acc = createVector(0, 0);   // 가속도
+    this.r = r;
+    this.side = side;                // -1이면 선 위, 1이면 선 아래
   }
 
 
-  // 기본 상태: 랜덤하게 떠돌아다님
+  // 그냥 랜덤하게 움직이기
   wander() {
-    this.acceleration.add(p5.Vector.random2D().mult(0.25));
+    this.acc.x += random(-0.2, 0.2);
+    this.acc.y += random(-0.2, 0.2);
   }
 
 
-  // 선에서 밀려남 (리펠러 역할)
-  repelFromLine(line, margin) {
-    let closest = line.closestPoint(this.position);
-    let away = p5.Vector.sub(this.position, closest);
-    let minDist = this.radius + margin;
-    if (away.mag() < minDist) {
-      away.setMag(0.8);
-      this.acceleration.add(away);
-    }
-  }
-
-
-  // 선 주변으로 모여들며 랜덤하게 흔들림
+  // 클릭하면 선 쪽으로 모이기 (모인 뒤에도 계속 흔들림)
   gather(line) {
-    // 선을 따라 천천히 랜덤하게 미끄러짐 (모인 뒤에도 계속 움직이도록)
-    this.spotSpeed += random(-0.02, 0.02);
-    this.spotSpeed = constrain(this.spotSpeed, -0.02, 0.02);
-    this.spot += this.spotSpeed;
-    if (this.spot < -0.8 || this.spot > 0.8) this.spotSpeed *= -1;
+    let targetX = width / 2 + this.side * 30;
+    let targetY = line.y + this.side * 30;
 
-    let offset = line.normal().mult((this.radius + 12) * this.side);
-    let target = p5.Vector.add(line.pointAt(this.spot), offset);
+    this.acc.x += (targetX - this.pos.x) * 0.01;
+    this.acc.y += (targetY - this.pos.y) * 0.03;
 
-    let steer = p5.Vector.sub(target, this.position);
-    steer.limit(0.7);
-
-    this.acceleration.add(steer);
-    this.acceleration.add(p5.Vector.random2D().mult(0.3));
+    this.acc.x += random(-0.3, 0.3);
+    this.acc.y += random(-0.3, 0.3);
   }
 
 
   update() {
-    this.velocity.add(this.acceleration);
-    this.velocity.limit(this.maxSpeed);
-    this.position.add(this.velocity);
-    this.acceleration.mult(0);
+    this.vel.add(this.acc);
+    this.vel.limit(2);
+    this.pos.add(this.vel);
+    this.acc.mult(0);
 
-    // 화면 밖으로 나가면 튕겨 돌아옴
-    if (this.position.x < 0 || this.position.x > width) this.velocity.x *= -1;
-    if (this.position.y < 0 || this.position.y > height) this.velocity.y *= -1;
-    this.position.x = constrain(this.position.x, 0, width);
-    this.position.y = constrain(this.position.y, 0, height);
+    // 화면 밖으로 나가면 튕기기
+    if (this.pos.x < 0 || this.pos.x > width) this.vel.x *= -1;
+    if (this.pos.y < 0 || this.pos.y > height) this.vel.y *= -1;
+    this.pos.x = constrain(this.pos.x, 0, width);
+    this.pos.y = constrain(this.pos.y, 0, height);
   }
 
 
@@ -69,6 +47,6 @@ class Repeller {
     stroke(0);
     strokeWeight(2);
     fill(255);
-    circle(this.position.x, this.position.y, this.radius * 2);
+    circle(this.pos.x, this.pos.y, this.r * 2);
   }
 }

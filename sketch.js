@@ -1,43 +1,40 @@
-let attractor;
-let repellers = [];
+let centerLine;   // ㅡ자 선
+let circles = []; // 원 2개
 let gathered = false;
 
 
 function setup() {
   createCanvas(400, 400);
 
-  // 가운데 ㅡ자 선 (어트랙터)
-  attractor = new Attractor(width / 2, height / 2, 110);
-
   // 총 3개의 물체: 선 1개 + 원 2개
-  repellers.push(new Repeller(90, 110, 18, -1, -0.35));
-  repellers.push(new Repeller(310, 290, 18, 1, 0.35));
+  centerLine = new Attractor(width / 2, height / 2, 110);
+  circles.push(new Repeller(90, 110, 18, -1));   // 선 위로 모임
+  circles.push(new Repeller(310, 290, 18, 1));   // 선 아래로 모임
 }
 
 
 function draw() {
   background(255);
 
-  for (let r of repellers) {
+  for (let c of circles) {
     if (gathered) {
-      r.gather(attractor);
+      c.gather(centerLine);
     } else {
-      r.wander();
-      r.repelFromLine(attractor, 40);
+      c.wander();
     }
-    r.update();
+    c.update();
   }
 
-  attractor.display();
+  centerLine.display();
 
-  for (let r of repellers) {
-    r.display();
+  for (let c of circles) {
+    c.display();
   }
 }
 
 
 function mouseClicked() {
-  // 캔버스 밖 클릭은 무시 (페이지 아무 곳이나 눌러도 반응하던 문제 방지)
+  // 캔버스 안을 눌렀을 때만
   if (mouseX < 0 || mouseX > width || mouseY < 0 || mouseY > height) return;
   gathered = true;
 }
