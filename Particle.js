@@ -20,6 +20,8 @@ class Particle {
     this.type = type || random(PARTICLE_TYPES);
     this.size = PARTICLE_SIZES[this.type] || 22;
     this.lifespan = 800;
+    // 점(.) 대신 그릴 짧은 선의 기울기 (파티클마다 고정)
+    this.angle = random(TWO_PI);
   }
 
 
@@ -89,10 +91,10 @@ class Particle {
       line(x - r, y, x + r, y);
 
     } else {
-      // .
-      noStroke();
-      fill(0);
-      circle(x, y, this.size * 0.3);
+      // . 대신 다른 파티클과 같은 결의 짧은 선
+      const dx = cos(this.angle) * r;
+      const dy = sin(this.angle) * r;
+      line(x - dx, y - dy, x + dx, y + dy);
     }
   }
 

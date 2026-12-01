@@ -1,5 +1,5 @@
 let centerLine;   // ㅡ 중심 어트랙터
-let systems = []; // ㅇ, ㅁ, . 각각의 파티클 시스템
+let systems = []; // ㅇ, ㅁ 각각의 파티클 시스템
 
 
 function setup() {
@@ -9,12 +9,12 @@ function setup() {
   centerLine = new Attractor(width / 2, height / 2, 55);
 
   // 파티클 형태별로 독립된 시스템을 만든다
-  for (let type of ["circle", "square", "dot"]) {
+  for (let type of ["circle", "square"]) {
     systems.push(new ParticleSystem(
       createVector(width / 2, height / 2),
       [type],
       { x: 0, y: 0, w: width, h: height },
-      64
+      48
     ));
   }
 }
@@ -48,9 +48,8 @@ function absorbParticles() {
       let p = s.particles[i];
       let closest = centerLine.closestPoint(p.position);
 
-      // 점(.)은 실제로 그려지는 크기가 작으므로 별도로 계산
-      let radius = p.type === "dot" ? p.size * 0.15 : p.size / 2;
-      radius = Math.max(radius, 5);
+      // 실제로 그려지는 크기 기준으로 판정
+      let radius = Math.max(p.size / 2, 5);
 
       if (p5.Vector.dist(p.position, closest) < radius) {
         s.particles.splice(i, 1);
