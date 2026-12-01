@@ -10,7 +10,7 @@ class Particle {
     this.acceleration = createVector(0, 0);
 
     this.type = type || random(PARTICLE_TYPES);
-    this.size = random(6, 16);
+    this.size = random(12, 32);
     this.lifespan = 255;
   }
 
@@ -28,8 +28,10 @@ class Particle {
 
   update() {
     this.velocity.add(this.acceleration);
+    this.velocity.mult(0.99);   // 약한 저항 (천천히 안정되도록)
+    this.velocity.limit(5);
     this.position.add(this.velocity);
-    this.lifespan -= 3;
+    this.lifespan -= 1;
 
     // 힘은 매 프레임 새로 받는다
     this.acceleration.mult(0);

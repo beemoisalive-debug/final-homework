@@ -1,14 +1,24 @@
 class ParticleSystem {
-  constructor(position) {
+  constructor(position, types, area) {
     this.origin = position.copy();
+    // 이 시스템이 만들 파티클 형태 (기본: 네 가지 전부)
+    this.types = types || PARTICLE_TYPES;
+    // area가 있으면 그 사각형 안의 랜덤한 위치에서 생성
+    this.area = area || null;
     this.particles = [];
   }
 
 
   addParticle() {
     if (frameCount % 5 === 0) {
-      // 네 가지 형태가 골고루 나오도록 랜덤으로 선택
-      this.particles.push(new Particle(this.origin));
+      let position = this.origin;
+      if (this.area) {
+        position = createVector(
+          random(this.area.x, this.area.x + this.area.w),
+          random(this.area.y, this.area.y + this.area.h)
+        );
+      }
+      this.particles.push(new Particle(position, random(this.types)));
     }
   }
 
