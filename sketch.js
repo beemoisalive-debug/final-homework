@@ -14,7 +14,7 @@ function setup() {
       createVector(width / 2, height / 2),
       [type],
       { x: 0, y: 0, w: width, h: height },
-      4
+      32
     ));
   }
 }
