@@ -14,7 +14,7 @@ function setup() {
       createVector(width / 2, height / 2),
       [type],
       { x: 0, y: 0, w: width, h: height },
-      12
+      4
     ));
   }
 }
@@ -34,7 +34,29 @@ function draw() {
     s.run();
   }
 
+  // ㅡ에 닿은 파티클은 바로 사라진다
+  absorbParticles();
+
   centerLine.display();
+}
+
+
+// 가운데 ㅡ에 닿은 파티클 제거
+function absorbParticles() {
+  for (let s of systems) {
+    for (let i = s.particles.length - 1; i >= 0; i--) {
+      let p = s.particles[i];
+      let closest = centerLine.closestPoint(p.position);
+
+      // 점(.)은 실제로 그려지는 크기가 작으므로 별도로 계산
+      let radius = p.type === "dot" ? p.size * 0.15 : p.size / 2;
+      radius = Math.max(radius, 5);
+
+      if (p5.Vector.dist(p.position, closest) < radius) {
+        s.particles.splice(i, 1);
+      }
+    }
+  }
 }
 
 

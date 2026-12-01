@@ -49,7 +49,7 @@ class Particle {
   update() {
     this.velocity.add(this.acceleration);
     this.velocity.mult(0.99);   // 약한 저항 (천천히 안정되도록)
-    this.velocity.limit(5);
+    this.velocity.limit(2);     // 최대 속도 (느리게)
     this.position.add(this.velocity);
     this.lifespan -= 1;
 
@@ -63,7 +63,8 @@ class Particle {
     const y = this.position.y;
     const r = this.size / 2;
 
-    stroke(0, this.lifespan);
+    // 항상 불투명하게 그림
+    stroke(0);
     strokeWeight(2);
     noFill();
 
@@ -82,7 +83,7 @@ class Particle {
     } else {
       // .
       noStroke();
-      fill(0, this.lifespan);
+      fill(0);
       circle(x, y, this.size * 0.3);
     }
   }
