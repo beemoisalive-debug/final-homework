@@ -1,46 +1,71 @@
+// 기본 파티클: ㅇ, ㅁ, ㅡ, . 네 가지 형태
+const PARTICLE_TYPES = ["circle", "square", "line", "dot"];
+
+
 class Particle {
-  constructor(position) {
-    this.acceleration = createVector(0, 0);
-    this.velocity = createVector(random(-1, 1), random(-1, 0));
+  constructor(position, type) {
+    // 파티클마다 독립적인 위치 / 속도 / 가속도
     this.position = position.copy();
+    this.velocity = createVector(random(-1, 1), random(-1, 1));
+    this.acceleration = createVector(0, 0);
+
+    this.type = type || random(PARTICLE_TYPES);
+    this.size = random(6, 16);
     this.lifespan = 255;
-    this.w = random(4, 14);
   }
 
-  
+
   run() {
     this.update();
     this.display();
   }
 
-  
+
   applyForce(aForce) {
     this.acceleration.add(aForce);
   }
 
-  
+
   update() {
     this.velocity.add(this.acceleration);
     this.position.add(this.velocity);
-    this.lifespan -= 6;
-  
-    this.acceleration = createVector(0, 0);
+    this.lifespan -= 3;
+
+    // 힘은 매 프레임 새로 받는다
+    this.acceleration.mult(0);
   }
 
-  
+
   display() {
-    // 파티클을 짧은 선(스트로크)으로 그림
-    let dir = this.velocity.copy();
-    if (dir.magSq() < 0.0001) dir = createVector(0, 1);
-    dir.setMag(this.w * 2);
+    const x = this.position.x;
+    const y = this.position.y;
+    const r = this.size / 2;
 
     stroke(0, this.lifespan);
-    strokeWeight(1);
-    line(this.position.x, this.position.y,
-         this.position.x - dir.x, this.position.y - dir.y);
+    strokeWeight(2);
+    noFill();
+
+    if (this.type === "circle") {
+      // ㅇ
+      circle(x, y, this.size);
+
+    } else if (this.type === "square") {
+      // ㅁ
+      rect(x - r, y - r, this.size, this.size);
+
+    } else if (this.type === "line") {
+      // ㅡ
+      line(x - r, y, x + r, y);
+
+    } else {
+      // .
+      noStroke();
+      fill(0, this.lifespan);
+      circle(x, y, this.size * 0.3);
+    }
   }
 
-  
+
   isDead() {
     return this.lifespan < 0;
   }

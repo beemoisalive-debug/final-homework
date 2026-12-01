@@ -4,14 +4,15 @@ class ParticleSystem {
     this.particles = [];
   }
 
-  
+
   addParticle() {
-    if (frameCount%5 == 0) {
+    if (frameCount % 5 === 0) {
+      // 네 가지 형태가 골고루 나오도록 랜덤으로 선택
       this.particles.push(new Particle(this.origin));
     }
   }
-  
-  
+
+
   add(aForce) {
     // applyForce for all particles
     for (let p of this.particles) {
@@ -27,13 +28,12 @@ class ParticleSystem {
     }
   }
 
-  
+
   run() {
     for (let i = this.particles.length - 1; i >= 0; i--) {
       let p = this.particles[i];
       p.run();
-      
-      
+
       if (p.isDead()) {
         this.particles.splice(i, 1);
       }
