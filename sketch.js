@@ -1,5 +1,5 @@
 let centerLine;   // ㅡ 중심 어트랙터
-let system;       // ㅇ, ㅁ, . 파티클
+let systems = []; // ㅇ, ㅁ, . 각각의 파티클 시스템
 
 
 function setup() {
@@ -8,22 +8,51 @@ function setup() {
   // ㅡ 형태를 중심 Attractor로 설정
   centerLine = new Attractor(width / 2, height / 2, 55);
 
-  // ㅡ는 중심이므로 움직이는 파티클에서는 제외
-  system = new ParticleSystem(
-    createVector(width / 2, height / 2),
-    ["circle", "square", "dot"],
-    { x: 0, y: 0, w: width, h: height }
-  );
+  // 파티클 형태별로 독립된 시스템을 만든다
+  for (let type of ["circle", "square", "dot"]) {
+    systems.push(new ParticleSystem(
+      createVector(width / 2, height / 2),
+      [type],
+      { x: 0, y: 0, w: width, h: height },
+      12
+    ));
+  }
 }
 
 
 function draw() {
   background(255);
 
-  system.addParticle();
+  for (let s of systems) s.addParticle();
+
+  // 시스템 사이를 포함해 모든 파티클끼리 서로 밀어낸다
+  applyRepulsion();
+
   // 모든 파티클이 ㅡ의 영향을 받는다
-  system.addForce(p => centerLine.attract(p));
-  system.run();
+  for (let s of systems) {
+    s.addForce(p => centerLine.attract(p));
+    s.run();
+  }
 
   centerLine.display();
+}
+
+
+// 모든 시스템의 파티클을 모아서 서로 밀어내는 힘을 적용
+function applyRepulsion() {
+  let all = [];
+  for (let s of systems) all.push(...s.particles);
+
+  for (let i = 0; i < all.length; i++) {
+    for (let j = i + 1; j < all.length; j++) {
+      let a = all[i];
+      let b = all[j];
+
+      let force = a.repel(b);
+      if (force) {
+        a.applyForce(force);
+        b.applyForce(force.copy().mult(-1));
+      }
+    }
+  }
 }

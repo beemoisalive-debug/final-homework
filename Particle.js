@@ -26,6 +26,26 @@ class Particle {
   }
 
 
+  // 다른 파티클과 서로 밀어내는 힘 (가까울수록 강함)
+  repel(other) {
+    let force = p5.Vector.sub(this.position, other.position);
+    let d = force.mag();
+    let minDist = (this.size + other.size) / 2 + 6;
+
+    if (d >= minDist) return null;
+
+    // 완전히 겹쳐 있으면 방향이 없으므로 랜덤으로 밀어냄
+    if (d === 0) {
+      force = p5.Vector.random2D();
+    } else {
+      force.normalize();
+    }
+
+    force.mult(map(d, 0, minDist, 1.0, 0));
+    return force;
+  }
+
+
   update() {
     this.velocity.add(this.acceleration);
     this.velocity.mult(0.99);   // 약한 저항 (천천히 안정되도록)

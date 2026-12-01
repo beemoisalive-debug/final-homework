@@ -36,6 +36,11 @@ class Attractor {
 
 
   display() {
+    // 파티클에 묻히지 않도록 흰 테두리를 먼저 그림
+    stroke(255);
+    strokeWeight(8);
+    line(this.left, this.y, this.right, this.y);
+
     stroke(0);
     strokeWeight(3);
     line(this.left, this.y, this.right, this.y);
