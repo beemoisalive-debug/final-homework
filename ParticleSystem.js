@@ -7,12 +7,15 @@ class ParticleSystem {
     this.area = area || null;
     // 몇 프레임마다 파티클을 만들지
     this.rate = rate || 5;
+    // 시스템마다 생성 시점이 겹치지 않도록 어긋나게 시작
+    this.offset = Math.floor(random(this.rate));
     this.particles = [];
   }
 
 
   addParticle() {
-    if (frameCount % this.rate !== 0) return;
+    // 시스템마다 조금씩 어긋난 시점에 생성 (한꺼번에 몰려 나오지 않도록)
+    if ((frameCount + this.offset) % this.rate !== 0) return;
 
     let position = this.origin;
     if (this.area) {

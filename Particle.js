@@ -1,6 +1,14 @@
 // 기본 파티클: ㅇ, ㅁ, ㅡ, . 네 가지 형태
 const PARTICLE_TYPES = ["circle", "square", "line", "dot"];
 
+// 형태별로 항상 같은 크기
+const PARTICLE_SIZES = {
+  circle: 22,
+  square: 22,
+  dot: 24,
+  line: 22
+};
+
 
 class Particle {
   constructor(position, type) {
@@ -10,8 +18,8 @@ class Particle {
     this.acceleration = createVector(0, 0);
 
     this.type = type || random(PARTICLE_TYPES);
-    this.size = random(12, 32);
-    this.lifespan = 255;
+    this.size = PARTICLE_SIZES[this.type] || 22;
+    this.lifespan = 800;
   }
 
 
@@ -49,7 +57,7 @@ class Particle {
   update() {
     this.velocity.add(this.acceleration);
     this.velocity.mult(0.99);   // 약한 저항 (천천히 안정되도록)
-    this.velocity.limit(1);     // 최대 속도 (느리게)
+    this.velocity.limit(0.5);   // 최대 속도 (느리게)
     this.position.add(this.velocity);
     this.lifespan -= 1;
 
